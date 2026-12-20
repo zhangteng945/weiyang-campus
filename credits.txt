@@ -1,0 +1,34 @@
+未央漫游 · 陕西科技大学未央校区
+非官方三维模拟，建筑、道路及景观细节存在近似处理，不作为实际通行指引。
+卫星参考 · Esri World Imagery — Esri, Vantor, Earthstar Geographics, and the GIS User Community
+天空及材质 · Poly Haven (CC0) https://polyhaven.com/
+校园局部纹理与参考图 · https://p5.itc.cn/q_70/images03/20200627/19db835faad8422c9ffdc35a519a9f19.jpeg
+https://p5.itc.cn/q_70/images03/20200627/a7bf859663ad4b93a55e79a762514b14.jpeg
+https://p5.itc.cn/q_70/images03/20200627/3e5d40e32f9d4d5c9dbc9360492afd19.jpeg
+https://p0.itc.cn/q_70/images03/20200627/0aea55c22c194b3dae66a88bf3c3a0a9.jpeg
+https://p8.itc.cn/q_70/images03/20200627/b274d5692822482bb19d363abeff0cb5.jpeg
+https://p7.itc.cn/q_70/images03/20200627/dc02f19851ea451f81756b84fb26dc8a.jpeg
+https://p7.itc.cn/q_70/images03/20200627/0b110dca888f46fdab72da9436f75b41.jpeg
+
+Three.js
+The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

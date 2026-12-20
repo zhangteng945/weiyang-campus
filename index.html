@@ -1,0 +1,122 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="icon" href="data:,"><meta name="description" content="陕西科技大学未央校区非官方三维漫游，支持自由步行、校园导航和航拍。"><title>未央漫游 · 陕西科技大学（非官方）</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:white;background:#244442;font:14px "Microsoft YaHei",sans-serif;user-select:none;overflow:hidden}canvas{display:block}#world{touch-action:none;cursor:grab}#world:active{cursor:grabbing}
+header,footer,.row{display:flex;align-items:center;gap:10px}header,footer{position:absolute;left:3%;right:3%;justify-content:space-between;pointer-events:none}header{top:26px}footer{bottom:28px;align-items:end}button,.glass,#mini{pointer-events:auto}button{color:inherit;font:inherit;cursor:pointer;background:none;border:none;border-radius:30px;padding:10px 16px;white-space:nowrap}button:hover{background:#ffffff30}.on{color:#143e37;background:#e1f7db!important}.glass{background:#102e30ce;backdrop-filter:blur(15px);border:1px solid #ffffff42;border-radius:26px;padding:5px;box-shadow:0 5px 24px #10272525}
+#brand{text-shadow:0 2px 10px #173c48;font: bold 29px KaiTi,serif;letter-spacing:3px}small{display:block;font:11px Arial;letter-spacing:2px;margin-top:6px}#shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#09233768,transparent 22%,transparent 69%,#081f2a93)}
+#dock{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#place{font-size:16px;min-width:162px;letter-spacing:1px}#menu{max-height:56vh;overflow:auto;position:absolute;bottom:62px;border-radius:20px;display:grid;grid-template-columns:1fr 1fr;padding:10px;width:100%;left:0}#menu[hidden]{display:none}#mini{width:154px;border:3px solid #ffffffae;border-radius:20px;cursor:crosshair;box-shadow:0 4px 20px #05262955}#tips{line-height:2;font-size:12px;text-shadow:0 1px 4px #000}#tips b{font-size:15px;letter-spacing:2px}#pad{display:none}#mode{padding:4px;display:inline-flex;margin-bottom:10px}#mode button{padding:7px 14px}
+@media(max-width:840px),(pointer:coarse){#tips span,#mini,small{display:none}#brand{font-size:19px}header{top:12px;flex-wrap:wrap}button{padding:8px 10px}#dock{bottom:0}#pad{display:grid;grid-template-columns:repeat(3,42px);position:absolute;bottom:64px;right:0;touch-action:none}#mode{margin-bottom:70px}#mode button{padding:7px 9px}#menu{bottom:170px}footer{bottom:14px}}
+
+#mini{display:none}#shade{background:linear-gradient(#07132247,transparent 18%,transparent 78%,#04121a5c)}
+#brand{font-size:22px}#tips span b,small{display:none}
+header,footer,#shade{transition:opacity .5s}
+.glass{background:#102021a8;border:1px solid #fff3;border-radius:10px;box-shadow:none}
+button{border-radius:7px}
+.hide header,.hide footer,.hide #shade{opacity:0;visibility:hidden}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#132226;color:#faf8ee;letter-spacing:3px}
+@media(max-width:740px){#brand{display:none}#mode button{padding:7px}#menu{max-height:45vh}}
+#router,#routeNote{position:absolute;left:50%;transform:translateX(-50%);bottom:109px;padding:4px 10px 4px 18px;border-radius:8px;background:#102021db;white-space:nowrap;z-index:5}
+#routeNote{top:19%;bottom:auto;padding:12px 18px}#router button{color:#f9dca4;font-size:13px}#choice{position:sticky;top:0;grid-column:1/-1;display:flex;justify-content:center;padding:6px 0;background:#122625;border-bottom:1px solid #ffffff1c}
+#menu{width:min(340px,92vw);left:50%;transform:translateX(-50%);background:#112623ed;padding:0 10px 10px;scrollbar-width:thin}
+#menu button{font-size:14px;padding:9px}
+@media(max-width:840px){#router{bottom:168px}#menu{max-height:48vh}#routeNote{font-size:12px}}
+#extras{gap:1px}#extras button{padding:7px 12px}
+#brand{font-size:26px;letter-spacing:4px}#brand small{display:block;font:10px Arial;letter-spacing:1.7px}
+#shade{background:linear-gradient(#0616215c,transparent 20%,transparent 75%,#08171c60)}
+#tips span{font-size:11px;letter-spacing:.35px}#menu{max-height:min(68vh,530px)}#mode{margin-bottom:5px}
+@media(max-width:950px),(pointer:coarse){#extras,small,#tips span,#brand small{display:none}}
+@media(max-width:840px),(pointer:coarse){#mode{margin-bottom:70px}#menu{max-height:48vh;bottom:169px}}
+</style>
+<canvas id="world"></canvas><div id="shade"></div>
+<header><div id="brand">陕西科技大学<small>SHAANXI UNIVERSITY OF SCIENCE & TECHNOLOGY</small></div><div class="row"><button id="compareBtn">卫星对照</button><div class="glass row" id="times"><button class="on">☀ 晴昼</button><button>◒ 黄昏</button><button>☾ 夜景</button></div><div id="utility" class="row">
+<button id="atlasBtn">校园地图</button><button id="snapBtn" title="保存无界面照片 (C)" aria-label="保存照片"></button><button id="prefBtn" aria-label="漫游设置" title="漫游设置"></button>
+</div>
+</div></header><aside id="prefs" hidden>
+<div class="row"><strong>漫游设置</strong><button id="shut">关闭</button></div>
+<div id="opt"></div>
+<label>移动速度 <input id="pace" type="range" min="0.5" max="2" value="1" step=".1"><output id="rate">1.0×</output></label>
+<p>拖动环顾，双击地面步行前往。双指捏合可变焦。<br>漫步途中可拖动观察，手动移动即接管。</p>
+<p>W A S D 移动　Shift 加速　空格切换视角<br>Q / E 升降　滚轮变焦　H 隐藏界面<br>M 地点　G 地图　C 拍照　Esc 返回</p>
+<p>非官方校园模拟 · 仅供体验<br>卫星影像按需从 Esri 加载。<br><a href="./credits.txt" style="color:inherit" target="_blank">素材说明</a></p></aside>
+<div id="stick"><i></i></div>
+<div id="flyPad"><button>＋</button><button>−</button></div>
+<section id="atlas" hidden>
+<div id="paper">
+<div class="row"><strong>未央校区</strong><span>选择地点或点选道路</span><button id="exitAtlas">关闭</button></div>
+<div id="chart"><canvas id="planView" width="1024" height="1280"></canvas></div>
+<div id="trip"></div><div id="actions"><button id="jump">直接到达</button><button id="startWalk">步行前往</button></div>
+</div></section>
+
+<div id="routeNote" hidden></div><div id="router" hidden><span></span><button>停止</button><button id="hold">暂停</button></div><footer><div id="choice"><button class="on">直接到达</button><button>步行前往</button></div><div id="tips"><div id="mode" class="glass"><button >航拍</button><button class="on">步行</button><button id="tour">自动漫步</button></div><span><br><b>西安 · 未央校区</b>　实拍材质重建<br>V 卫星对照　H 隐藏界面　拖动转向　滚轮变焦　WASD 移动<br>Q / E 升降　Shift 加速　空格切换视角</span></div>
+<div class="glass row" id="extras"><button id="crowd">行人开启</button><button id="quality">精细</button></div><div id="pad" class="glass"><i></i><button data-k="KeyW">▲</button><i></i><button data-k="KeyA">◀</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div>
+<div id="dock" class="glass row"><button id="prev">❮</button><button id="place"></button><button id="next">❯</button><div id="menu" class="glass" hidden></div></div>
+<canvas width="480" height="566" id="mini" title="点击地图前往"></canvas></footer>
+<div id="loading">陕西科技大学　·　正在载入未央校区…</div><script src="three.min.js"></script><script src="materials.js"></script><style>
+#survey[hidden]{display:none}#survey{position:fixed;inset:0;background:#101a1a;z-index:30;display:flex;flex-direction:column;align-items:stretch}
+#bar,#control{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:10px 2vw;background:#132424}
+#bar b{font-weight:500;letter-spacing:2px;margin-right:auto}#survey button,#survey select{background:#ffffff16;color:white;border:1px solid #ffffff12;border-radius:6px;font:inherit;padding:7px 12px}#survey option{color:#132424;background:#fff}#survey button:hover{background:#ffffff38}
+#survey button.active{background:#d3ede0;color:#163030}
+#screen{position:relative;overflow:hidden;flex:1;min-height:0}#sheet{position:absolute;touch-action:none;cursor:grab;width:100%;height:100%}#credit{position:absolute;bottom:0;left:0;padding:4px 9px;background:#081b1bce;font:11px Arial;pointer-events:none}#help{margin-left:auto;color:#c1d4ca;font-size:12px}#split{accent-color:#a9eed0;width:min(36vw,440px)}
+#control{padding-bottom:max(13px,env(safe-area-inset-bottom))}
+#compareBtn{background:#152829aa;border-radius:10px;box-shadow:0 1px 8px #0002}
+@media(max-width:850px){#help,#bar b{display:none}#survey button,#survey select{font-size:12px;padding:6px 9px}#control{font-size:12px}#compareBtn{padding:8px 10px}#credit{font-size:9px}}
+</style>
+<section id="survey" hidden>
+<div id="bar"><b>未央校区　/　卫星对照</b>
+<select id="focusRegion" aria-label="定位"><option>全校</option><option>图书馆与科大湖</option><option>东区实验楼</option><option>体育场与球场</option><option>教学楼群</option><option>北部生活区</option><option>龙朔路与天桥</option><option>南门广场</option></select>
+<button id="plus">＋</button><button id="minus">−</button><button id="pixel">1∶1 像素</button>
+<button id="land">到中心步行</button><button id="leave">返回　×</button></div>
+<div id="screen"><canvas id="sheet"></canvas><div id="credit">Esri World Imagery · Esri, Vantor, Earthstar Geographics, and the GIS User Community</div></div>
+<div id="control"><button id="old">修改前</button><button id="recent" class="active">当前模型</button>
+<span>卫星</span><input type="range" aria-label="卫星与模型分界线" id="split" value="50" min="0" max="100"><span>模型</span>
+<span id="help">滚轮缩放 · 拖动平移 · V 返回</span></div></section>
+<script src="cover.js"></script><script src="survey.js"></script><script src="campus.js"></script><style>[hidden]{display:none!important}
+:root{--ink:#102724;--tea:#f6deb0;--glass:rgba(10,29,29,.83)}
+body{background:#102725}button{transition:background .16s,color .16s}button:focus-visible{outline:2px solid var(--tea)}button:disabled{opacity:.48;cursor:default}
+header{top:22px;left:2.4%;right:2.4%}footer{bottom:23px;left:2.4%;right:2.4%}
+#brand{font:600 25px KaiTi,serif;letter-spacing:4px}#brand small{font:10px Arial;letter-spacing:1.42px;margin-top:5px}
+#shade{background:linear-gradient(#07192461,transparent 19%,transparent 77%,#06171866)}
+.glass,#prefs,#paper,#router,#routeNote,#utility,#compareBtn{background:var(--glass);border:1px solid #ffffff2e;backdrop-filter:blur(18px);box-shadow:0 5px 22px #06191823;border-radius:16px}
+.on,#startWalk{background:var(--tea)!important;color:#213831}
+#utility{gap:0;padding:3px;pointer-events:auto}#utility button,#compareBtn,#mode button,#times button{padding:9px 13px;border-radius:11px;font-size:13px}
+#utility button{display:flex;gap:7px;align-items:center;padding:9px}
+#utility svg{width:18px;height:18px}#utility #atlasBtn{padding-inline:12px}
+#times{padding:4px;gap:1px}#compareBtn{padding:13px}
+#dock{padding:5px 7px;border-radius:19px}#place{letter-spacing:1px;font-size:15px}
+#tips span,#pad,#extras{display:none}#mode{margin:0;padding:5px}#menu{border-radius:17px;bottom:64px;max-height:min(66vh,530px)}
+#choice{padding:10px;background:#142c29;z-index:1;gap:5px}
+#mini{display:block;width:144px;height:144px;border:2px solid #fff9;border-radius:50%;cursor:pointer;box-shadow:0 5px 24px #0004}
+#prefs{position:fixed;top:86px;right:2.4%;padding:16px;width:min(330px,95vw);z-index:10;max-height:76vh;overflow:auto}
+#prefs .row{justify-content:space-between}#prefs p{font-size:12px;line-height:1.9;color:#dfebe7;margin-bottom:0}
+#prefs label{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin-top:15px}input{accent-color:var(--tea)}
+#opt{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}#opt button,#actions button{background:#ffffff17;font-size:13px;padding:11px}
+#atlas{position:fixed;inset:0;background:#05141496;backdrop-filter:blur(5px);z-index:19;display:grid;place-items:center}
+#paper{padding:12px;background:#102322f5;width:min(96vw,calc(80dvh - 103px),615px);min-width:min(96vw,310px);max-height:98dvh;overflow:auto}
+#paper .row{justify-content:space-between}#paper span{color:#cbdbd5;font-size:12px}
+#chart{position:relative;cursor:crosshair;overflow:hidden;border-radius:10px;margin-top:6px}
+#planView{width:100%}#chart button{position:absolute;transform:translate(-50%,-50%);background:#0a1c1ddd;border:1px solid #fff6;border-radius:6px;padding:4px 6px;font-size:clamp(10px,1.65vh,13px)}
+#trip{padding:11px 0;font-size:13px;letter-spacing:.3px;text-align:center}#actions{display:flex;gap:8px}#actions button{flex:1}
+#router{bottom:90px;font-size:13px;overflow:hidden}#router:after{content:'';position:absolute;bottom:0;left:0;height:3px;width:var(--done);background:var(--tea)}
+#stick,#flyPad{display:none}.hide :is(#router,#stick,#flyPad,#routeNote){visibility:hidden}
+@media(max-width:1000px){#brand small{display:none}#brand{font-size:20px}header .row{gap:3px}}
+@media(max-width:840px),(pointer:coarse){
+header{top:max(10px,env(safe-area-inset-top))}#brand{display:none}header>.row{width:100%;justify-content:space-between}
+#utility button,#utility #atlasBtn,#times button,#compareBtn{font-size:12px;padding:8px 7px}#compareBtn{padding:10px 6px}
+#utility svg{width:16px;height:16px}#atlasBtn svg{display:none}
+footer{bottom:max(12px,env(safe-area-inset-bottom))}
+#mini{width:86px;height:86px;position:absolute;bottom:65px;right:4px}
+#mode{position:fixed;top:62px;left:2.4%;margin:0}#mode button{padding:7px 10px;font-size:12px}
+#prefs{top:60px}#menu{bottom:62px;max-height:calc(100dvh - 188px);z-index:4}
+#router{bottom:76px}body:has(#menu:not([hidden])) :is(#stick,#mini,#router,#flyPad){display:none}
+#stick{display:grid;place-items:center;position:fixed;bottom:80px;left:6vw;width:98px;height:98px;touch-action:none;border:1px solid #fffb;border-radius:50%;background:#19383860}
+#stick i{width:40px;height:40px;border-radius:50%;background:#ffffffbf;pointer-events:none}
+#flyPad.active{display:flex;position:fixed;top:63px;right:3vw;background:var(--glass);border-radius:12px;touch-action:none}
+#flyPad button{font-size:17px}
+}
+@media(max-width:380px){#times button,#utility button,#utility #atlasBtn{padding:7px 5px}#compareBtn{font-size:11px}#utility{padding:1px}}
+@media(max-height:520px){#paper{min-width:0;width:calc(80dvh - 10px)}#paper span{display:none}#chart button{padding:2px;font-size:10px}#mini{width:76px;height:76px}}
+</style><style>
+#router button{padding:10px 8px}#router{padding-left:14px}
+@media(max-width:840px),(pointer:coarse){#router{bottom:auto;top:114px;padding:2px 8px 2px 13px}#routeNote{top:30%}body:has(#prefs:not([hidden])) #router{display:none}}
+@media(max-height:520px){#router{top:auto;bottom:65px}}
+</style></html>
+
