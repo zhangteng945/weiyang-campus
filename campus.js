@@ -8,7 +8,7 @@ scene.add(hemi,sun);sun.position.set(-.6,1,.45)
 function canvas(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d')}
 function tex(c){let t=new T.CanvasTexture(c.canvas);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
 function crop(id,x,y,w,h,size=512){
- const c=canvas(size,size);c.drawImage(photos[id],0,0,w,h,0,0,size,size)
+ const c=canvas(size,size);c.drawImage(photos[id],id===30?x:0,id===30?y:0,w,h,0,0,size,size)
  const t=tex(c);t.wrapS=t.wrapT=T.MirroredRepeatWrapping;return t
 }
 function surface(k){let t=new T.Texture(photos[k]);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;return t}
